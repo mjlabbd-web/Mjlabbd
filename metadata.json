@@ -1,0 +1,6 @@
+{
+  "name": "MJ LAB BD — Web Development Studio",
+  "description": "Custom website portfolio, ready-to-launch web platforms, and studio admin panel with instant WhatsApp ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'freebuysite@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprints
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'whatsappNumber', 'whatsappUrl', 'whatsappPrefill', 'studioName',
+          'studioTagline', 'heroTitle', 'heroSubtitle', 'contactEmail',
+          'facebookUrl', 'youtubeUrl', 'telegramUrl', 'linkedinUrl',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'whatsappNumber', 'whatsappUrl', 'whatsappPrefill', 'studioName',
+          'studioTagline', 'heroTitle', 'heroSubtitle', 'contactEmail',
+          'facebookUrl', 'youtubeUrl', 'telegramUrl', 'linkedinUrl',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 32
+        && data.whatsappNumber.matches('^[0-9+\\-\\s]{6,32}$')
+        && data.whatsappUrl is string && data.whatsappUrl.size() >= 10 && data.whatsappUrl.size() <= 300
+        && data.whatsappUrl.matches('^https://(wa\\.me|api\\.whatsapp\\.com|chat\\.whatsapp\\.com)/.+$')
+        && data.whatsappPrefill is string && data.whatsappPrefill.size() <= 300
+        && data.studioName is string && data.studioName.size() >= 2 && data.studioName.size() <= 80
+        && data.studioTagline is string && data.studioTagline.size() <= 100
+        && data.heroTitle is string && data.heroTitle.size() >= 4 && data.heroTitle.size() <= 140
+        && data.heroSubtitle is string && data.heroSubtitle.size() <= 320
+        && data.contactEmail is string && data.contactEmail.size() <= 120
+        && data.facebookUrl is string && data.facebookUrl.size() <= 300
+        && data.youtubeUrl is string && data.youtubeUrl.size() <= 300
+        && data.telegramUrl is string && data.telegramUrl.size() <= 300
+        && data.linkedinUrl is string && data.linkedinUrl.size() <= 300
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'description', 'priceLabel', 'deliveryTime',
+          'techStack', 'liveUrl', 'thumbnailUrl', 'visualTheme',
+          'featured', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'description', 'priceLabel', 'deliveryTime',
+          'techStack', 'liveUrl', 'thumbnailUrl', 'visualTheme',
+          'featured', 'isPublished', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && data.category is string && data.category in [
+          'FinTech & Investment',
+          'E-Commerce',
+          'Education',
+          'Gaming & Entertainment',
+          'Agency & Portfolio',
+          'SaaS & Web App'
+        ]
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 600
+        && data.priceLabel is string && data.priceLabel.size() >= 1 && data.priceLabel.size() <= 40
+        && data.deliveryTime is string && data.deliveryTime.size() >= 1 && data.deliveryTime.size() <= 40
+        && data.techStack is list && data.techStack.size() <= 8
+        && (data.techStack.size() == 0 || (data.techStack[0] is string && data.techStack[0].size() <= 32))
+        && data.liveUrl is string && data.liveUrl.size() <= 300
+        && data.thumbnailUrl is string && data.thumbnailUrl.size() <= 200000
+        && data.visualTheme is string && data.visualTheme in [
+          'scania', 'mjlab', 'school', 'sanetwork', 'nextearn', 'l7lottry',
+          'cobalt', 'obsidian', 'emerald'
+        ]
+        && data.featured is bool
+        && data.isPublished is bool
+        && data.authorId is string && data.authorId.size() > 0 && data.authorId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'clientName', 'contactInfo', 'projectType', 'budget',
+          'message', 'status', 'senderId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'contactInfo', 'projectType', 'budget',
+          'message', 'status', 'senderId', 'createdAt', 'updatedAt'
+        ])
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 80
+        && data.contactInfo is string && data.contactInfo.size() >= 4 && data.contactInfo.size() <= 120
+        && data.projectType is string && data.projectType.size() <= 60
+        && data.budget is string && data.budget.size() <= 40
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 1000
+        && data.status is string && data.status in ['new', 'contacted', 'archived']
+        && data.senderId is string && data.senderId.size() > 0 && data.senderId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // Site Settings: Public single-doc read for site visitors; Admin-only writes
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'site';
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'site'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'site'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappNumber', 'whatsappUrl', 'whatsappPrefill', 'studioName',
+          'studioTagline', 'heroTitle', 'heroSubtitle', 'contactEmail',
+          'facebookUrl', 'youtubeUrl', 'telegramUrl', 'linkedinUrl',
+          'updatedAt', 'updatedBy'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // Portfolio Projects: Published projects readable publicly; Admin manages all
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'description', 'priceLabel', 'deliveryTime',
+          'techStack', 'liveUrl', 'thumbnailUrl', 'visualTheme',
+          'featured', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Client Inquiries: Authenticated users can submit own inquiries; Admin manages all
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isVerifiedUser() && (existing().senderId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.senderId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().senderId == request.auth.uid
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().senderId == existing().senderId
+        && incoming().createdAt == existing().createdAt
+        && existing().status != 'archived'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Admins Registry: Read-only for self or admin; locked from client writes
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

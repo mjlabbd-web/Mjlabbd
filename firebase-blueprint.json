@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global studio settings including dynamic WhatsApp contact link, studio identity, and social links.",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": {
+          "type": "string",
+          "description": "WhatsApp phone number digits with country code",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[0-9+\\-\\s]{6,32}$"
+        },
+        "whatsappUrl": {
+          "type": "string",
+          "description": "Full WhatsApp URL (e.g. https://wa.me/8801700000000)",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^https://(wa\\.me|api\\.whatsapp\\.com|chat\\.whatsapp\\.com)/.+$"
+        },
+        "whatsappPrefill": {
+          "type": "string",
+          "description": "Default pre-filled message for WhatsApp inquiries",
+          "maxLength": 300
+        },
+        "studioName": {
+          "type": "string",
+          "description": "Brand display name",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "studioTagline": {
+          "type": "string",
+          "description": "Studio subtitle",
+          "maxLength": 100
+        },
+        "heroTitle": {
+          "type": "string",
+          "description": "Hero main headline",
+          "minLength": 4,
+          "maxLength": 140
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "description": "Hero supporting copy",
+          "maxLength": 320
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Business email address",
+          "maxLength": 120
+        },
+        "facebookUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "telegramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "whatsappNumber",
+        "whatsappUrl",
+        "whatsappPrefill",
+        "studioName",
+        "studioTagline",
+        "heroTitle",
+        "heroSubtitle",
+        "contactEmail",
+        "facebookUrl",
+        "youtubeUrl",
+        "telegramUrl",
+        "linkedinUrl",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "A website or platform showcased and sold in the studio portfolio.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "FinTech & Investment",
+            "E-Commerce",
+            "Education",
+            "Gaming & Entertainment",
+            "Agency & Portfolio",
+            "SaaS & Web App"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "priceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "deliveryTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "techStack": {
+          "type": "array",
+          "description": "Technologies used (max 8 items)"
+        },
+        "liveUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "External HTTPS image URL or compressed WebP data URL",
+          "maxLength": 200000
+        },
+        "visualTheme": {
+          "type": "string",
+          "enum": [
+            "scania",
+            "mjlab",
+            "school",
+            "sanetwork",
+            "nextearn",
+            "l7lottry",
+            "cobalt",
+            "obsidian",
+            "emerald"
+          ]
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "priceLabel",
+        "deliveryTime",
+        "techStack",
+        "liveUrl",
+        "thumbnailUrl",
+        "visualTheme",
+        "featured",
+        "isPublished",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClientInquiry": {
+      "title": "ClientInquiry",
+      "description": "Client project inquiry submitted by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "contactInfo": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 120
+        },
+        "projectType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "budget": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "archived"]
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "clientName",
+        "contactInfo",
+        "projectType",
+        "budget",
+        "message",
+        "status",
+        "senderId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit admin allowlist entry keyed by UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global studio configuration document (site)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Uploaded portfolio website projects."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ClientInquiry" },
+      "description": "Private client project briefs and contact leads."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID registry."
+    }
+  }
+}
