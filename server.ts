@@ -379,7 +379,19 @@ function hashPasscode(passcode: string): string {
   return `${salt}:${hash}`;
 }
 
-function verifyScryptHash(passcode: string, stored: string): boolean {
+function verifyStoredPasscodeHash(passcode: string, stored: string): boolean {
+  if (stored.startsWith('pbkdf2$')) {
+    const parts = stored.split('$');
+    if (parts.length !== 4) return false;
+    const iterations = Number.parseInt(parts[1], 10);
+    const salt = Buffer.from(parts[2], 'hex');
+    const expected = Buffer.from(parts[3], 'hex');
+    if (!Number.isFinite(iterations) || iterations < 1000 || salt.length === 0 || expected.length === 0) {
+      return false;
+    }
+    const derived = crypto.pbkdf2Sync(passcode, salt, iterations, expected.length, 'sha256');
+    return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+  }
   const parts = stored.split(':');
   if (parts.length !== 2) return false;
   const [salt, hexHash] = parts;
@@ -664,7 +676,7 @@ async function startServer() {
         res.status(400).json({ error: 'No admin passcode configured yet.' });
         return;
       }
-      valid = verifyScryptHash(passcode, storedHash);
+      valid = verifyStoredPasscodeHash(passcode, storedHash);
     }
 
     if (!valid) {
